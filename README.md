@@ -1,6 +1,6 @@
 # ECE 201C Project 3 · Block diffusion decoding
 
-This fork extends RAPID-LLM to model multiple query positions per decode call, reuse the committed prefix KV cache during refinement, and commit each finalized block in one additional pass. All times reported in the experiments are analytical model estimates.
+This fork extends RAPID-LLM to model multiple query positions per decode call, reuse the committed prefix KV cache during refinement, and commit each finalized block in one additional pass.
 
 Open [the final notebook](project3_block_diffusion_final.ipynb) to view the recorded results, tables, and figures. The commands below reproduce the analyses or rerun the simulations for Llama 3.1-8B.
 
@@ -20,11 +20,18 @@ python -m pip install -r requirements.txt matplotlib nbconvert ipykernel pytest
 
 | Goal | Command | What runs |
 |---|---|---|
-| Reproduce the full presentation from simulations | `bash reproduce.sh full` | 12 official baselines, 2 short-prompt alternatives, 120 sweep points and 8 hypothetical hardware runs. Allow several hours for a clean run. |
-| Regenerate the figures and tables from recorded results | `bash reproduce.sh review` | Reads the results embedded in the notebook. No RAPID-LLM simulations are launched. |
-| Verify a representative prediction | `bash reproduce.sh quick` | Runs AR and block diffusion at batch 64, prompt length 512 and output length 128 on the original A100. Checks 128 vs. 48 decode calls and compares decode times against 2.3098 s and 1.960559 s. The remaining figures in this mode use recorded data. |
+| Reproduce all presentation results from simulations | `bash reproduce.sh full` | Runs **142 configurations** in a clean run and generates the figures, tables, and metrics from the simulation outputs. Allow several hours. |
+| Review the figures and tables | `bash reproduce.sh review` | Regenerates all figures and tables from the recorded results embedded in the notebook. This mode runs **zero new simulations**. |
+| Verify the Case 1 prediction of a 1.18× decode speedup | `bash reproduce.sh quick` | Runs **two simulations** on the original modeled A100 at batch size 64, with a 512-token prompt and 128 output tokens per request. It compares AR and block diffusion (`b=8`, `R=2`) against their recorded decode times and call counts. The remaining figures use recorded data. |
 
-The default command `bash reproduce.sh` selects full reproduction. Run each command from the repository with the virtual environment activated. A simulator run writes to the shared `output/LLM` folder. Run one notebook or command at a time per checkout.
+### What the full run includes
+
+- **Course baselines (12 configurations).** Compares AR and default block diffusion (`b=8`, `R=4`) at batch sizes 1, 16, and 64 and output lengths of 128 and 256 tokens. All runs use a 512-token prompt.
+- **Case 1 (2 configurations).** At batch size 64, tests two changes to the default schedule: fewer refinement rounds (`b=8`, `R=2`) or a larger block (`b=16`, `R=4`). Both runs use a 512-token prompt and generate 128 tokens per request.
+- **Case 1 extension (120 configurations).** Compares 12 AR baselines with 108 block diffusion configurations across prompt lengths of 2,048, 8,192, and 32,768 tokens and batch sizes of 1, 8, 32, and 64. Decode speed comparisons include only configurations that fit in memory for both methods.
+- **Case 2 (8 configurations).** Compares AR and default block diffusion at batch sizes 1 and 64 on two hypothetical A100 variants. One doubles peak compute, and the other doubles HBM bandwidth. Both retain the original 80 GB memory capacity.
+
+The default command `bash reproduce.sh` selects full reproduction, which may take several hours. Run each command from the repository with the virtual environment activated. A simulator run writes to the shared `output/LLM` folder. Run one notebook or command at a time per checkout.
 
 Each mode writes to `project3_results/<mode>/`, including the CSV tables and PNG figures. The launcher executes the notebook cells as Python in their original order. Full and quick modes cache finished simulations by mode, Git revision and configuration. Rerunning the same command resumes completed work. To force a new run after local simulator edits, select a fresh directory, for example `PROJECT3_RESULTS="$PWD/repeat_01" bash reproduce.sh full`.
 
@@ -49,7 +56,9 @@ The model template is `configs/model-config/course_project/Llama3.1-8B_inf.yaml`
 | Case 1 extension · Refinement budget | At a 2,048-token prompt and block size 16, the largest tested round count that beat AR fell from 8 at batches 1 and 8 to 4 at batch 32 and 2 at batch 64. |
 | Case 2 · Hardware sensitivity | At batch 64 with the default schedule, doubling compute raised diffusion’s decode speedup over AR from 0.707× to 0.879×. Doubling HBM bandwidth lowered it to 0.560× because AR benefited more. |
 
-All speedups use modeled decode time. A value above 1× means block diffusion decoded faster than AR.
+**Decode speedup over AR** is the AR decode time divided by the block diffusion decode time on the same workload and hardware. A value above 1× means block diffusion is faster.
+
+**Hardware speedup** compares the same decoding method on two hardware configurations. It is the decode time on the original A100 divided by the decode time on the hardware variant.
 
 ---
 

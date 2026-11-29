@@ -41,6 +41,8 @@ and one with doubled HBM bandwidth.
 | Review the figures and tables | `bash reproduce.sh review` | Regenerates all figures and tables from the recorded results embedded in the notebook. This mode runs **zero new simulations**. |
 | Verify the Case 1 prediction of a 1.18× decode speedup | `bash reproduce.sh quick` | Runs **two simulations** on the original modeled A100 at batch size 64, with a 512-token prompt and 128 output tokens per request. It compares AR and block diffusion (`b=8`, `R=2`) against their recorded decode times and call counts. The remaining figures use recorded data. |
 
+We verified full reproduction from a fresh clone on Ubuntu 24.04.1 LTS with Python 3.12 by running `bash reproduce.sh`.
+
 ### What the full run includes
 
 - **Course baselines (12 configurations).** Compares AR and default block diffusion (`b=8`, `R=4`) at batch sizes 1, 16, and 64 and output lengths of 128 and 256 tokens. All runs use a 512-token prompt.

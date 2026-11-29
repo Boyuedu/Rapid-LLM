@@ -6,7 +6,16 @@ Open [the final notebook](project3_block_diffusion_final.ipynb) to view the reco
 
 ## Install
 
-Use a Bash shell with Git and Python 3.12. From a new checkout, install the simulator and notebook dependencies in the same virtual environment.
+Run the commands below in Bash with Git and Python 3.12 installed. On macOS, open Terminal and type `bash`. On Windows, use an Ubuntu terminal in WSL.
+
+On Ubuntu 24.04 (including WSL), install the virtual environment package if it is missing:
+
+```bash
+sudo apt update
+sudo apt install python3.12-venv
+```
+
+From a fresh clone, set up the project:
 
 ```bash
 git clone --branch project3-block-diffusion --single-branch https://github.com/Boyuedu/Rapid-LLM.git
@@ -15,6 +24,14 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt matplotlib nbconvert ipykernel pytest
 ```
+
+## Experiment inputs
+
+The model template is `configs/model-config/course_project/Llama3.1-8B_inf.yaml`.
+The course baselines, Case 1, and the Case 1 extension use the original single-GPU
+A100 configuration at `configs/hardware-config/course_project/a100_80GB_1gpu.yaml`.
+Case 2 creates two copies of that configuration, one with doubled peak compute
+and one with doubled HBM bandwidth.
 
 ## Run
 
@@ -35,18 +52,19 @@ The default command `bash reproduce.sh` selects full reproduction, which may tak
 
 Each mode writes to `project3_results/<mode>/`, including the CSV tables and PNG figures. The launcher executes the notebook cells as Python in their original order. Full and quick modes cache finished simulations by mode, Git revision and configuration. Rerunning the same command resumes completed work. To force a new run after local simulator edits, select a fresh directory, for example `PROJECT3_RESULTS="$PWD/repeat_01" bash reproduce.sh full`.
 
-## Match the outputs to the presentation
+## Figures and tables in presentation order
 
-| Presentation section | Files relative to the mode directory |
-|---|---|
-| AR and default diffusion at three batches and two output lengths | `baseline.csv`, `baseline_latency.png`, `baseline_speedup_and_call_cost.png` |
-| Case 1 · Fewer rounds versus larger blocks at batch 64 | `case1_short.csv`, `case1_decode_time.png` |
-| Case 1 extension · Feasible refinement budgets | `case1_sweep/all_runs.csv`, `case1_sweep/refinement_budget.csv`, `case1_sweep/refinement_budget.png` |
-| Case 1 extension · Decode latency, throughput and peak memory | `case1_sweep/metrics_S2048.png`, `case1_sweep/metrics_S8192.png`, `case1_sweep/metrics_S32768.png` |
-| Case 1 extension · First tested batch at which AR catches up | `case1_sweep/first_ar_catchup_batch.csv` |
-| Case 2 · Compute versus HBM bandwidth | `case2_summary.csv`, `case2_hardware_speedup.png` |
+Open [the final notebook](project3_block_diffusion_final.ipynb) to view the figures in order and read the explanation for each result. After running the script, you can also open the PNG and CSV files listed below. Paths are relative to `project3_results/<mode>/`, where `<mode>` is `review`, `quick`, or `full`.
 
-The model template is `configs/model-config/course_project/Llama3.1-8B_inf.yaml`. The baseline and Case 1 use `configs/hardware-config/course_project/a100_80GB_1gpu.yaml`. Case 2 creates separate copies for doubled peak compute and doubled HBM bandwidth under the full run's results directory. Every model uses one GPU with 80 GB capacity. For software tests, run `python -m pytest -q`.
+| Order | Presentation result | Figure(s) | Supporting data |
+|---|---|---|---|
+| 1 | Baseline latency across batch sizes and output lengths | `baseline_latency.png` | `baseline.csv` |
+| 2 | Baseline decode speedup and mean time per call | `baseline_speedup_and_call_cost.png` | `baseline.csv` |
+| 3 | Case 1 · Fewer rounds versus larger blocks at batch 64 | `case1_decode_time.png` | `case1_short.csv` |
+| 4 | Case 1 extension · Largest tested refinement count that still beats AR | `case1_sweep/refinement_budget.png` | `case1_sweep/refinement_budget.csv`, `case1_sweep/all_runs.csv` |
+| 5 | Case 1 extension · Decode latency, throughput, and peak memory at 2K, 8K, and 32K prompt lengths | `case1_sweep/metrics_S2048.png`, `case1_sweep/metrics_S8192.png`, `case1_sweep/metrics_S32768.png` | `case1_sweep/all_runs.csv` |
+| 6 | Case 1 extension · First tested batch size at which AR matches or beats block diffusion | See CSV table | `case1_sweep/first_ar_catchup_batch.csv` |
+| 7 | Case 2 · Effect of doubling peak compute or HBM bandwidth | `case2_hardware_speedup.png` | `case2_summary.csv` |
 
 ## Key results
 

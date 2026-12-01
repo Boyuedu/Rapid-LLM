@@ -54,9 +54,9 @@ The default command `bash reproduce.sh` selects full reproduction, which may tak
 
 Each mode writes to `project3_results/<mode>/`, including the CSV tables and PNG figures. The launcher executes the notebook cells as Python in their original order. Full and quick modes cache finished simulations by mode, Git revision and configuration. Rerunning the same command resumes completed work. To force a new run after local simulator edits, select a fresh directory, for example `PROJECT3_RESULTS="$PWD/repeat_01" bash reproduce.sh full`.
 
-## Figures and tables in presentation order
+## Presentation results and supporting outputs
 
-Open [the final notebook](project3_block_diffusion_final.ipynb) to view the project figures and read the explanation for each result. The table below follows the presentation order. Generated file paths are relative to `project3_results/<mode>/`, where `<mode>` is `review`, `quick`, or `full`.
+Open [the final notebook](project3_block_diffusion_final.ipynb) to view the project figures and read the explanation for each result. The table below follows the presentation topics and includes additional analyses from the notebook. Generated file paths are relative to `project3_results/<mode>/`, where `<mode>` is `review`, `quick`, or `full`.
 
 | Order | Presentation result | Figure(s) | Supporting data |
 |---|---|---|---|
@@ -68,6 +68,8 @@ Open [the final notebook](project3_block_diffusion_final.ipynb) to view the proj
 | 6 | Case 1 extension · Decode latency, throughput, and peak memory at 2K, 8K, and 32K prompt lengths | `case1_sweep/metrics_S2048.png`, `case1_sweep/metrics_S8192.png`, `case1_sweep/metrics_S32768.png` | `case1_sweep/all_runs.csv` |
 | 7 | Case 1 extension · First tested batch size at which AR matches or beats block diffusion | See CSV table | `case1_sweep/first_ar_catchup_batch.csv` |
 | 8 | Case 2 · Effect of doubling peak compute or HBM bandwidth | `case2_hardware_speedup.png` | `case2_summary.csv` |
+
+**AR timing check.** At `q=1`, all six AR configurations matched the previously recorded baseline decode times. The full run writes the reproduced decode times to `project3_results/full/baseline.csv`.
 
 **Reading the Case 1 validation slide.** The published H200 figure shows that requests with fewer denoising steps had lower mean end-to-end latency. In our A100 simulation, reducing refinement from four to two rounds per block reduced total decode calls from 80 to 48 and modeled decode time from 3.268 s to 1.961 s (40%). The comparison checks whether latency changes in the same direction. To reproduce the A100 numbers, run `bash reproduce.sh full` and open `project3_results/full/case1_short.csv`.
 

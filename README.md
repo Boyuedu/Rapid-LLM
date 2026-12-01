@@ -56,17 +56,20 @@ Each mode writes to `project3_results/<mode>/`, including the CSV tables and PNG
 
 ## Figures and tables in presentation order
 
-Open [the final notebook](project3_block_diffusion_final.ipynb) to view the figures in order and read the explanation for each result. After running the script, you can also open the PNG and CSV files listed below. Paths are relative to `project3_results/<mode>/`, where `<mode>` is `review`, `quick`, or `full`.
+Open [the final notebook](project3_block_diffusion_final.ipynb) to view the project figures and read the explanation for each result. The table below follows the presentation order. Generated file paths are relative to `project3_results/<mode>/`, where `<mode>` is `review`, `quick`, or `full`.
 
 | Order | Presentation result | Figure(s) | Supporting data |
 |---|---|---|---|
 | 1 | Baseline latency across batch sizes and output lengths | `baseline_latency.png` | `baseline.csv` |
 | 2 | Baseline decode speedup and mean time per call | `baseline_speedup_and_call_cost.png` | `baseline.csv` |
 | 3 | Case 1 · Fewer rounds versus larger blocks at batch 64 | `case1_decode_time.png` | `case1_short.csv` |
-| 4 | Case 1 extension · Largest tested refinement count that still beats AR | `case1_sweep/refinement_budget.png` | `case1_sweep/refinement_budget.csv`, `case1_sweep/all_runs.csv` |
-| 5 | Case 1 extension · Decode latency, throughput, and peak memory at 2K, 8K, and 32K prompt lengths | `case1_sweep/metrics_S2048.png`, `case1_sweep/metrics_S8192.png`, `case1_sweep/metrics_S32768.png` | `case1_sweep/all_runs.csv` |
-| 6 | Case 1 extension · First tested batch size at which AR matches or beats block diffusion | See CSV table | `case1_sweep/first_ar_catchup_batch.csv` |
-| 7 | Case 2 · Effect of doubling peak compute or HBM bandwidth | `case2_hardware_speedup.png` | `case2_summary.csv` |
+| 4 | Case 1 validation · Refinement steps and latency | Published H200 measurements from [Amin et al. (2026), Fig. 3](https://arxiv.org/abs/2608.23807) | Modeled A100 decode times and call counts in `case1_short.csv` |
+| 5 | Case 1 extension · Largest tested refinement count that still beats AR | `case1_sweep/refinement_budget.png` | `case1_sweep/refinement_budget.csv`, `case1_sweep/all_runs.csv` |
+| 6 | Case 1 extension · Decode latency, throughput, and peak memory at 2K, 8K, and 32K prompt lengths | `case1_sweep/metrics_S2048.png`, `case1_sweep/metrics_S8192.png`, `case1_sweep/metrics_S32768.png` | `case1_sweep/all_runs.csv` |
+| 7 | Case 1 extension · First tested batch size at which AR matches or beats block diffusion | See CSV table | `case1_sweep/first_ar_catchup_batch.csv` |
+| 8 | Case 2 · Effect of doubling peak compute or HBM bandwidth | `case2_hardware_speedup.png` | `case2_summary.csv` |
+
+**Reading the Case 1 validation slide.** The published H200 figure shows that requests with fewer denoising steps had lower mean end-to-end latency. In our A100 simulation, reducing refinement from four to two rounds per block reduced total decode calls from 80 to 48 and modeled decode time from 3.268 s to 1.961 s (40%). The comparison checks whether latency changes in the same direction. To reproduce the A100 numbers, run `bash reproduce.sh full` and open `project3_results/full/case1_short.csv`.
 
 ## Key results
 
